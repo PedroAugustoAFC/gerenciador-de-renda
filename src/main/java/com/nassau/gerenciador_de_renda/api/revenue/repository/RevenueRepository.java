@@ -14,15 +14,17 @@ import java.util.UUID;
 @Repository
 public interface RevenueRepository extends JpaRepository<Revenue, UUID> {
 
-    @Query("SELECT e FROM Revenue e WHERE e.client.id = :clientId")
+    @Query("SELECT r FROM Revenue r WHERE r.client.id = :clientId ORDER BY r.datePaid DESC")
     List<Revenue> findRevenuesByClientId(@Param("clientId") UUID clientId);
 
-    @Query("SELECT e FROM Revenue e WHERE e.client.id = :clientId " +
-            "AND (:startDate IS NULL OR e.datePaid >= :startDate) " +
-            "AND (:endDate IS NULL OR e.datePaid <= :endDate) " +
-            "AND (:category IS NULL OR LOWER(e.category) = LOWER(:category)) " +
-            "ORDER BY e.datePaid DESC")
-    List<Revenue> findFilteredRevenuesByClientId(
+    @Query("SELECT r FROM Revenue r " +
+            "JOIN FETCH r.client c " +
+            "WHERE r.client.id = :clientId " +
+            "AND r.datePaid >= :startDate " +
+            "AND r.datePaid <= :endDate " +
+            "AND (:category IS NULL OR r.category = :category) " +
+            "ORDER BY r.datePaid DESC")
+    List<Revenue> findRevenuesForReportWithClient(
             @Param("clientId") UUID clientId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,

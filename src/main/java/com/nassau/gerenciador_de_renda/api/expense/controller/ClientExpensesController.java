@@ -1,6 +1,7 @@
 package com.nassau.gerenciador_de_renda.api.expense.controller;
 
 import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseDTO;
+import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseReportDTO;
 import com.nassau.gerenciador_de_renda.api.expense.model.Expense;
 import com.nassau.gerenciador_de_renda.api.expense.service.ExpenseService;
 import com.nassau.gerenciador_de_renda.api.financeInfo.service.FinanceInfoService;
@@ -33,14 +34,24 @@ public class ClientExpensesController {
     @GetMapping
     public ResponseEntity<List<ExpenseDTO>> listAllExpenses(
             @PathVariable("id") UUID clientId,
-            @RequestParam(value = "startDate", required = false) @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
-            @RequestParam(value = "endDate", required = false) @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate endDate,
+            HttpServletRequest request) {
+
+        validateAccessService.validateClientAccess(clientId, request);
+        List<ExpenseDTO> expenses = expenseService.getAllExpensesByClient(clientId);
+        return ResponseEntity.ok(expenses);
+    }
+
+    @GetMapping("/report")
+    public ResponseEntity<ExpenseReportDTO> generateExpenseReport(
+            @PathVariable("id") UUID clientId,
+            @RequestParam(value = "startDate") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
+            @RequestParam(value = "endDate") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate endDate,
             @RequestParam(value = "category", required = false) String category,
             HttpServletRequest request) {
 
         validateAccessService.validateClientAccess(clientId, request);
-        List<ExpenseDTO> expenses = expenseService.getFilteredExpensesByClient(clientId, startDate, endDate, category);
-        return ResponseEntity.ok(expenses);
+        ExpenseReportDTO report = expenseService.generateExpenseReport(clientId, startDate, endDate, category);
+        return ResponseEntity.ok(report);
     }
 
     @PostMapping

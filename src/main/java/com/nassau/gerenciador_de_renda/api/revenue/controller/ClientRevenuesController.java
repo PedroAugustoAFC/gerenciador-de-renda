@@ -2,6 +2,7 @@ package com.nassau.gerenciador_de_renda.api.revenue.controller;
 
 import com.nassau.gerenciador_de_renda.api.financeInfo.service.FinanceInfoService;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueDTO;
+import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueReportDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.model.Revenue;
 import com.nassau.gerenciador_de_renda.api.revenue.service.RevenueService;
 import com.nassau.gerenciador_de_renda.api.security.ValidateAccessService;
@@ -33,14 +34,24 @@ public class ClientRevenuesController {
     @GetMapping
     public ResponseEntity<List<RevenueDTO>> listAllRevenues(
             @PathVariable("id") UUID clientId,
-            @RequestParam(value = "startDate", required = false) @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
-            @RequestParam(value = "endDate", required = false) @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate endDate,
+            HttpServletRequest request) {
+
+        validateAccessService.validateClientAccess(clientId, request);
+        List<RevenueDTO> revenues = revenueService.getAllRevenuesByClient(clientId);
+        return ResponseEntity.ok(revenues);
+    }
+
+    @GetMapping("/report")
+    public ResponseEntity<RevenueReportDTO> generateRevenueReport(
+            @PathVariable("id") UUID clientId,
+            @RequestParam(value = "startDate") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
+            @RequestParam(value = "endDate") @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate endDate,
             @RequestParam(value = "category", required = false) String category,
             HttpServletRequest request) {
 
         validateAccessService.validateClientAccess(clientId, request);
-        List<RevenueDTO> revenues = revenueService.getFilteredRevenuesByClient(clientId, startDate, endDate, category);
-        return ResponseEntity.ok(revenues);
+        RevenueReportDTO report = revenueService.generateRevenueReport(clientId, startDate, endDate, category);
+        return ResponseEntity.ok(report);
     }
 
     @PostMapping

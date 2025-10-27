@@ -1,8 +1,10 @@
 package com.nassau.gerenciador_de_renda.api.expense.service;
 
+import com.nassau.gerenciador_de_renda.api.client.model.Client;
 import com.nassau.gerenciador_de_renda.api.client.service.ClientService;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceAlreadyRegisteredException;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceNotFoundException;
+import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseReportDTO;
 import com.nassau.gerenciador_de_renda.api.expense.model.expenseEnum.ExpenseCategory;
 import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseDTO;
 import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseUpdateDTO;
@@ -29,40 +31,47 @@ public class ExpenseService {
     private ClientService clientService;
 
     @Transactional(readOnly = true)
-    public List<ExpenseDTO> getFilteredExpensesByClient(UUID clientId, LocalDate startDate, LocalDate endDate, String category) {
-        if (startDate == null && endDate == null && (category == null || category.trim().isEmpty())) {
-            return expenseRepository.findExpensesByClientId(clientId)
-                    .stream()
-                    .map(ExpenseDTO::new)
-                    .collect(Collectors.toList());
-        }
+    public List<ExpenseDTO> getAllExpensesByClient(UUID clientId) {
+        return expenseRepository.findExpensesByClientId(clientId)
+                .stream()
+                .map(ExpenseDTO::new)
+                .collect(Collectors.toList());
+    }
 
-        if (startDate == null && endDate == null) {
-            throw new IllegalArgumentException("Nenhuma data fornecida" );
-        }
-        if (startDate != null && endDate == null) {
-            throw new IllegalArgumentException("Data final não fornecida");
-        }
-        if (startDate == null && endDate != null) {
-            throw new IllegalArgumentException("Data inicial não fornecida");
-        }
-        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+    @Transactional(readOnly = true)
+    public ExpenseReportDTO generateExpenseReport(UUID clientId, LocalDate startDate,
+                                                  LocalDate endDate, String category) {
+        if (startDate.isAfter(endDate)) {
             throw new IllegalArgumentException("Data inicial não pode ser posterior à data final");
         }
 
         ExpenseCategory categoryEnum = null;
+        boolean isFilteredByCategory = false;
+
         if (category != null && !category.trim().isEmpty()) {
             try {
                 categoryEnum = ExpenseCategory.fromDisplayName(category.trim());
+                if (categoryEnum == ExpenseCategory.NENHUM) {
+                    categoryEnum = null;
+                } else {
+                    isFilteredByCategory = true;
+                }
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("Categoria inválida: " + category);
             }
         }
-        ExpenseCategory categoryToFilter = (categoryEnum == ExpenseCategory.NENHUM) ? null : categoryEnum;
-        return expenseRepository.findFilteredExpensesByClientId(clientId, startDate, endDate, categoryEnum)
-                .stream()
-                .map(ExpenseDTO::new)
-                .collect(Collectors.toList());
+
+        List<Expense> expenses = expenseRepository.findExpensesForReportWithClient(
+                clientId, startDate, endDate, categoryEnum
+        );
+
+        if (expenses.isEmpty()) {
+            throw new IllegalArgumentException("Nenhuma despesa encontrada para o período informado");
+        }
+
+        Client client = expenses.get(0).getClient();
+
+        return new ExpenseReportDTO(client, startDate, endDate, expenses, isFilteredByCategory);
     }
 
     public ExpenseDTO createExpense(Expense expense){

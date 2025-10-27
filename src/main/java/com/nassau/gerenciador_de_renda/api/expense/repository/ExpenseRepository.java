@@ -14,15 +14,17 @@ import java.util.UUID;
 @Repository
 public interface ExpenseRepository extends JpaRepository<Expense, UUID> {
 
-    @Query("SELECT e FROM Expense e WHERE e.client.id = :clientId")
+    @Query("SELECT e FROM Expense e WHERE e.client.id = :clientId ORDER BY e.datePaid DESC")
     List<Expense> findExpensesByClientId(@Param("clientId") UUID clientId);
 
-    @Query("SELECT e FROM Expense e WHERE e.client.id = :clientId " +
-            "AND (:startDate IS NULL OR e.datePaid >= :startDate) " +
-            "AND (:endDate IS NULL OR e.datePaid <= :endDate) " +
-            "AND (:category IS NULL OR LOWER(e.category) = LOWER(:category)) " +
+    @Query("SELECT e FROM Expense e " +
+            "JOIN FETCH e.client c " +
+            "WHERE e.client.id = :clientId " +
+            "AND e.datePaid >= :startDate " +
+            "AND e.datePaid <= :endDate " +
+            "AND (:category IS NULL OR e.category = :category) " +
             "ORDER BY e.datePaid DESC")
-    List<Expense> findFilteredExpensesByClientId(
+    List<Expense> findExpensesForReportWithClient(
             @Param("clientId") UUID clientId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,

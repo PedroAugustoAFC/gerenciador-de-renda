@@ -1,9 +1,11 @@
 package com.nassau.gerenciador_de_renda.api.revenue.service;
 
+import com.nassau.gerenciador_de_renda.api.client.model.Client;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceAlreadyRegisteredException;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceNotFoundException;
 import com.nassau.gerenciador_de_renda.api.expense.model.expenseEnum.ExpenseCategory;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueDTO;
+import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueReportDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.model.Revenue;
 import com.nassau.gerenciador_de_renda.api.revenue.model.categoryEnum.RevenueCategory;
@@ -26,41 +28,47 @@ public class RevenueService {
     private RevenueRepository revenueRepository;
 
     @Transactional(readOnly = true)
-    public List<RevenueDTO> getFilteredRevenuesByClient(UUID clientId, LocalDate startDate, LocalDate endDate, String category) {
+    public List<RevenueDTO> getAllRevenuesByClient(UUID clientId) {
+        return revenueRepository.findRevenuesByClientId(clientId)
+                .stream()
+                .map(RevenueDTO::new)
+                .collect(Collectors.toList());
+    }
 
-        if (startDate == null && endDate == null && (category == null || category.trim().isEmpty())) {
-            return revenueRepository.findRevenuesByClientId(clientId)
-                    .stream()
-                    .map(RevenueDTO::new)
-                    .collect(Collectors.toList());
-        }
-
-        if (startDate == null && endDate == null) {
-            throw new IllegalArgumentException("Nenhuma data fornecida" );
-        }
-        if (startDate != null && endDate == null) {
-            throw new IllegalArgumentException("Data final não fornecida");
-        }
-        if (startDate == null && endDate != null) {
-            throw new IllegalArgumentException("Data inicial não fornecida");
-        }
-        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+    @Transactional(readOnly = true)
+    public RevenueReportDTO generateRevenueReport(UUID clientId, LocalDate startDate,
+                                                  LocalDate endDate, String category) {
+        if (startDate.isAfter(endDate)) {
             throw new IllegalArgumentException("Data inicial não pode ser posterior à data final");
         }
 
         RevenueCategory categoryEnum = null;
+        boolean isFilteredByCategory = false;
+
         if (category != null && !category.trim().isEmpty()) {
             try {
                 categoryEnum = RevenueCategory.fromDisplayName(category.trim());
+                if (categoryEnum == RevenueCategory.NENHUM) {
+                    categoryEnum = null;
+                } else {
+                    isFilteredByCategory = true;
+                }
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("Categoria inválida: " + category);
             }
         }
-        RevenueCategory categoryToFilter = (categoryEnum == RevenueCategory.NENHUM) ? null : categoryEnum;
-        return revenueRepository.findFilteredRevenuesByClientId(clientId, startDate, endDate, categoryEnum)
-                .stream()
-                .map(RevenueDTO::new)
-                .collect(Collectors.toList());
+
+        List<Revenue> revenues = revenueRepository.findRevenuesForReportWithClient(
+                clientId, startDate, endDate, categoryEnum
+        );
+
+        if (revenues.isEmpty()) {
+            throw new IllegalArgumentException("Nenhuma receita encontrada para o período informado");
+        }
+
+        Client client = revenues.get(0).getClient();
+
+        return new RevenueReportDTO(client, startDate, endDate, revenues, isFilteredByCategory);
     }
 
     public RevenueDTO saveRevenue(Revenue revenue) {

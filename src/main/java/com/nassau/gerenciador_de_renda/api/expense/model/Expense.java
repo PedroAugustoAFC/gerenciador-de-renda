@@ -52,7 +52,6 @@ public class Expense {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    @NotBlank(message = "Método de pagamento não pode ser vazio")
     private ExpensePaymentMethod paymentMethod;
 
     @Column(nullable = false)
