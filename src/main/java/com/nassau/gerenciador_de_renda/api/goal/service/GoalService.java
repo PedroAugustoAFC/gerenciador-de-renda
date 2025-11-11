@@ -2,6 +2,7 @@ package com.nassau.gerenciador_de_renda.api.goal.service;
 
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceAlreadyRegisteredException;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceNotFoundException;
+import com.nassau.gerenciador_de_renda.api.financeInfo.service.FinanceInfoService;
 import com.nassau.gerenciador_de_renda.api.goal.dto.GoalDTO;
 import com.nassau.gerenciador_de_renda.api.goal.dto.GoalUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.goal.model.Goal;
@@ -21,6 +22,9 @@ public class GoalService {
 
     @Autowired
     private GoalRepository goalRepository;
+
+    @Autowired
+    private FinanceInfoService financeInfoService;
 
     public Goal getGoalById(UUID id){
         return goalRepository.getById(id);
@@ -68,6 +72,18 @@ public class GoalService {
         Goal savedGoal = goalRepository.save(existingGoal);
         return new GoalDTO(savedGoal);
     }
+
+    @Transactional
+    public GoalDTO addContribution(UUID goalId, BigDecimal amount) {
+        Goal goal = goalRepository.findById(goalId)
+                .orElseThrow(() -> new ResourceNotFoundException("Meta não encontrada"));
+
+        goal.setAccumulated(goal.getAccumulated().add(amount));
+
+        Goal saved = goalRepository.save(goal);
+        return new GoalDTO(saved);
+    }
+
 
     public void deleteGoal(UUID id){
         if(!goalRepository.existsById(id)) {

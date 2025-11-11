@@ -1,5 +1,6 @@
 package com.nassau.gerenciador_de_renda.api.goal.controller;
 
+import com.nassau.gerenciador_de_renda.api.goal.dto.GoalContributionDTO;
 import com.nassau.gerenciador_de_renda.api.goal.dto.GoalDTO;
 import com.nassau.gerenciador_de_renda.api.goal.dto.GoalUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.goal.service.GoalService;
@@ -28,6 +29,15 @@ public class GoalController {
     public ResponseEntity<GoalDTO> expenseUpdate(@PathVariable("id") UUID id, @Valid @RequestBody GoalUpdateDTO goalUpdateDTO) {
         GoalDTO goalDTO = goalService.updateGoal(id, goalUpdateDTO);
         return ResponseEntity.ok(goalDTO);
+    }
+
+    @PostMapping("/{goalId}/contribute")
+    public ResponseEntity<GoalDTO> addContribution(
+            @PathVariable UUID goalId,
+            @RequestBody @Valid GoalContributionDTO dto) {
+
+        GoalDTO updated = goalService.addContribution(goalId, dto.getAmount());
+        return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")

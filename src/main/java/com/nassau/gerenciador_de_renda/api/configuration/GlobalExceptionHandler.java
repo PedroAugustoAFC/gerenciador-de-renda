@@ -1,9 +1,6 @@
 package com.nassau.gerenciador_de_renda.api.configuration;
 
-import com.nassau.gerenciador_de_renda.api.exceptions.ForbiddenException;
-import com.nassau.gerenciador_de_renda.api.exceptions.ResourceAlreadyRegisteredException;
-import com.nassau.gerenciador_de_renda.api.exceptions.ResourceNotFoundException;
-import com.nassau.gerenciador_de_renda.api.exceptions.UnauthorizedException;
+import com.nassau.gerenciador_de_renda.api.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
@@ -11,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.lang.IllegalArgumentException;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -82,6 +80,27 @@ public class GlobalExceptionHandler {
         body.put("error", "Argumento ilegal");
         body.put("message", ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(RankerServiceUnavailableException.class)
+    public ResponseEntity<Object> handleRankerServiceUnavailable(RankerServiceUnavailableException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
+        body.put("error", "Serviço de análise indisponível");
+        body.put("message", "O serviço de insights está temporariamente indisponível. Tente novamente em alguns instantes.");
+        body.put("details", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @ExceptionHandler(RankerServiceException.class)
+    public ResponseEntity<Object> handleRankerServiceException(RankerServiceException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.BAD_GATEWAY.value());
+        body.put("error", "Erro no serviço de análise");
+        body.put("message", ex.getMessage());
+        return new ResponseEntity<>(body, HttpStatus.BAD_GATEWAY);
     }
 
     @ExceptionHandler(Exception.class)
