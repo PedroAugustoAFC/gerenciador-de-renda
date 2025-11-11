@@ -10,6 +10,7 @@ import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseDTO;
 import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.expense.repository.ExpenseRepository;
 import com.nassau.gerenciador_de_renda.api.expense.model.Expense;
+import com.nassau.gerenciador_de_renda.api.validator.FinancialDateValidator;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,9 @@ public class ExpenseService {
 
     @Autowired
     private ClientService clientService;
+
+    @Autowired
+    private FinancialDateValidator financialDateValidator;
 
     @Transactional(readOnly = true)
     public List<ExpenseDTO> getAllExpensesByClient(UUID clientId) {
@@ -75,6 +79,8 @@ public class ExpenseService {
     }
 
     public ExpenseDTO createExpense(Expense expense){
+        financialDateValidator.validateExpenseDate(expense.getDatePaid());
+
         expense.setDateCreated(LocalDateTime.now());
         Expense savedExpense = expenseRepository.save(expense);
         return new ExpenseDTO(savedExpense);
@@ -102,6 +108,7 @@ public class ExpenseService {
             if(existingExpense.getDatePaid().equals(updatedExpense.getDatePaid())){
                 throw new ResourceAlreadyRegisteredException("Data igual a anterior");
             }
+            financialDateValidator.validateExpenseDate(updatedExpense.getDatePaid());
             existingExpense.setDatePaid(updatedExpense.getDatePaid());
         }
 

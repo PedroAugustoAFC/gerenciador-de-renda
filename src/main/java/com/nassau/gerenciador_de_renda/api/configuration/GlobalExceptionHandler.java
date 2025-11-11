@@ -82,6 +82,26 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(InvalidTransactionDateException.class)
+    public ResponseEntity<Object> handleInvalidTransactionDate(InvalidTransactionDateException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("error", "Data de transação inválida");
+        body.put("message", ex.getMessage());
+
+        // Informações extras úteis para o frontend
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("transaction_type", ex.getTransactionType());
+        details.put("days_out_of_range", ex.getDaysOutOfRange());
+        details.put("is_late", ex.isLate());
+        details.put("is_advanced", ex.isAdvanced());
+
+        body.put("details", details);
+
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(RankerServiceUnavailableException.class)
     public ResponseEntity<Object> handleRankerServiceUnavailable(RankerServiceUnavailableException ex) {
         Map<String, Object> body = new LinkedHashMap<>();

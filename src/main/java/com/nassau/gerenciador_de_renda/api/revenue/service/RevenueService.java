@@ -10,6 +10,7 @@ import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.model.Revenue;
 import com.nassau.gerenciador_de_renda.api.revenue.model.categoryEnum.RevenueCategory;
 import com.nassau.gerenciador_de_renda.api.revenue.repository.RevenueRepository;
+import com.nassau.gerenciador_de_renda.api.validator.FinancialDateValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,9 @@ public class RevenueService {
 
     @Autowired
     private RevenueRepository revenueRepository;
+
+    @Autowired
+    private FinancialDateValidator financialDateValidator;
 
     @Transactional(readOnly = true)
     public List<RevenueDTO> getAllRevenuesByClient(UUID clientId) {
@@ -72,6 +76,8 @@ public class RevenueService {
     }
 
     public RevenueDTO saveRevenue(Revenue revenue) {
+        financialDateValidator.validateRevenueDate(revenue.getDatePaid());
+
         revenue.setDateCreated(LocalDateTime.now());
         Revenue savedRevenue = revenueRepository.save(revenue);
         return new RevenueDTO(savedRevenue);
@@ -95,10 +101,11 @@ public class RevenueService {
             existingRevenue.setAmount(updatedRevenue.getAmount());
         }
 
-        if(updatedRevenue.getDatePaid() != null){
-            if(existingRevenue.getDatePaid().equals(updatedRevenue.getDatePaid())){
+        if(updatedRevenue.getDatePaid() != null) {
+            if(existingRevenue.getDatePaid().equals(updatedRevenue.getDatePaid())) {
                 throw new ResourceAlreadyRegisteredException("Data igual a anterior");
             }
+            financialDateValidator.validateRevenueDate(updatedRevenue.getDatePaid());
             existingRevenue.setDatePaid(updatedRevenue.getDatePaid());
         }
 

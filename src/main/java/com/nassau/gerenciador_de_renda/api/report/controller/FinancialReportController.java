@@ -1,5 +1,6 @@
 package com.nassau.gerenciador_de_renda.api.report.controller;
 
+import com.nassau.gerenciador_de_renda.api.report.dto.ClientFinancialReportDTO;
 import com.nassau.gerenciador_de_renda.api.report.dto.FinancialReportDTO;
 import com.nassau.gerenciador_de_renda.api.report.dto.FinancialReportWithRecommendationsDTO;
 import com.nassau.gerenciador_de_renda.api.report.service.FinancialReportService;
@@ -42,7 +43,7 @@ public class FinancialReportController {
     }
 
     @GetMapping("/with-recommendations")
-    public ResponseEntity<FinancialReportWithRecommendationsDTO> generateReportWithRecommendations(
+    public ResponseEntity<ClientFinancialReportDTO> generateReportWithRecommendations(
             @PathVariable("id") UUID clientId,
             @RequestParam(value = "startDate")
             @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate startDate,
@@ -56,7 +57,12 @@ public class FinancialReportController {
         FinancialReportWithRecommendationsDTO reportWithRecs = financialReportService
                 .generateReportWithRecommendations(clientId, startDate, endDate, shapTopK);
 
-        return ResponseEntity.ok(reportWithRecs);
+        ClientFinancialReportDTO clientResponse = new ClientFinancialReportDTO(
+                reportWithRecs.getReport(),
+                reportWithRecs.getRecommendations()
+        );
+
+        return ResponseEntity.ok(clientResponse);
     }
 
     @GetMapping("/ranker/health")
