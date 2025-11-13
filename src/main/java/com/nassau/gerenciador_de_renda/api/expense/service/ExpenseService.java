@@ -10,6 +10,7 @@ import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseDTO;
 import com.nassau.gerenciador_de_renda.api.expense.dto.ExpenseUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.expense.repository.ExpenseRepository;
 import com.nassau.gerenciador_de_renda.api.expense.model.Expense;
+import com.nassau.gerenciador_de_renda.api.financeInfo.service.FinanceInfoService;
 import com.nassau.gerenciador_de_renda.api.validator.FinancialDateValidator;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,9 @@ public class ExpenseService {
 
     @Autowired
     private FinancialDateValidator financialDateValidator;
+
+    @Autowired
+    private FinanceInfoService financeInfoService;
 
     @Transactional(readOnly = true)
     public List<ExpenseDTO> getAllExpensesByClient(UUID clientId) {
@@ -117,10 +121,17 @@ public class ExpenseService {
 
     }
 
+    @Transactional
     public void deleteExpense(UUID id){
-        if(!expenseRepository.existsById(id)){
-            throw new ResourceNotFoundException("Despesa com id " + id + " não encontrada");
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Despesa com id " + id + " não encontrada"));
+
+        LocalDate today = LocalDate.now();
+
+        if (!expense.getDatePaid().isBefore(today)) {
+            financeInfoService.updateNetWorthAfterExpense(expense.getClientId(), expense.getAmount());
         }
+
         expenseRepository.deleteById(id);
     }
 

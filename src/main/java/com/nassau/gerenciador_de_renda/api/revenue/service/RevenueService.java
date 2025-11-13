@@ -4,6 +4,8 @@ import com.nassau.gerenciador_de_renda.api.client.model.Client;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceAlreadyRegisteredException;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceNotFoundException;
 import com.nassau.gerenciador_de_renda.api.expense.model.expenseEnum.ExpenseCategory;
+import com.nassau.gerenciador_de_renda.api.financeInfo.model.FinanceInfo;
+import com.nassau.gerenciador_de_renda.api.financeInfo.service.FinanceInfoService;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueReportDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueUpdateDTO;
@@ -30,6 +32,9 @@ public class RevenueService {
 
     @Autowired
     private FinancialDateValidator financialDateValidator;
+
+    @Autowired
+    private FinanceInfoService financeInfoService;
 
     @Transactional(readOnly = true)
     public List<RevenueDTO> getAllRevenuesByClient(UUID clientId) {
@@ -114,10 +119,18 @@ public class RevenueService {
 
     }
 
+    @Transactional
     public void deleteRevenue(UUID id) {
-        if (!revenueRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Receita com id " + id + " não encontrada");
+        Revenue revenue = revenueRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Receita com id " + id + " não encontrada"));
+
+        LocalDate today = LocalDate.now();
+
+        if (!revenue.getDatePaid().isBefore(today)) {
+            BigDecimal revenueValue = revenue.getAmount().negate();
+            financeInfoService.updateNetWorthAfterRevenue(revenue.getClientId(), revenueValue);
         }
+
         revenueRepository.deleteById(id);
     }
 

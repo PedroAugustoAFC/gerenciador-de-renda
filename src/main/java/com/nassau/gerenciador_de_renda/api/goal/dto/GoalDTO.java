@@ -1,10 +1,8 @@
 package com.nassau.gerenciador_de_renda.api.goal.dto;
 
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.nassau.gerenciador_de_renda.api.goal.model.Goal;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,6 +19,8 @@ public class GoalDTO {
     private LocalDate targetDate;
     private LocalDateTime dateCreated;
     private UUID clientId;
+    private BigDecimal accumulated;
+    private BigDecimal progress;
 
     public GoalDTO() {}
 
@@ -31,6 +31,7 @@ public class GoalDTO {
         this.targetDate = entity.getTargetDate();
         this.dateCreated = entity.getDateCreated();
         this.clientId = entity.getClientId();
+        this.accumulated = entity.getAccumulated();
+        this.progress = entity.getProgress();
     }
-
 }

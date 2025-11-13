@@ -45,6 +45,7 @@ public class Goal {
     private LocalDateTime dateCreated;
 
     @Column(nullable = false)
+    @JsonProperty(access = Access.READ_ONLY)
     private BigDecimal accumulated = BigDecimal.ZERO;
 
     @Column(name = "client_id", nullable = false)
@@ -59,6 +60,7 @@ public class Goal {
     @JsonIgnore
     private Client client;
 
+    @JsonProperty(access = Access.READ_ONLY)
     public BigDecimal getProgress() {
         if (targetAmount == null || targetAmount.compareTo(BigDecimal.ZERO) <= 0) {
             return BigDecimal.ZERO;
@@ -69,7 +71,6 @@ public class Goal {
                 .multiply(new BigDecimal("100"))
                 .setScale(2, RoundingMode.HALF_UP);
 
-        // Garante limite entre 0 e 100
         if (progress.compareTo(new BigDecimal("100")) > 0) {
             return new BigDecimal("100.00");
         }

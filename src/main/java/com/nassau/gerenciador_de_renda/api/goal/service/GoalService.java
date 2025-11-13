@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -39,7 +40,15 @@ public class GoalService {
     }
 
     public GoalDTO saveGoal(Goal goal){
-        goal.setDateCreated(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = now.toLocalDate();
+
+        if (goal.getTargetDate().isBefore(today)) {
+            throw new IllegalArgumentException(
+                    "Data alvo não pode ser anterior à data de criação da meta");
+        }
+
+        goal.setDateCreated(now);
         Goal goalSaved = goalRepository.save(goal);
         return new GoalDTO(goalSaved);
     }
@@ -66,6 +75,11 @@ public class GoalService {
             if(existingGoal.getTargetDate().equals(updatedGoal.getTargetDate())){
                 throw new ResourceAlreadyRegisteredException("Data igual a anterior");
             }
+            LocalDate creationDate = existingGoal.getDateCreated().toLocalDate();
+            if(updatedGoal.getTargetDate().isBefore(creationDate)){
+                throw new IllegalArgumentException(
+                        "Data alvo não pode ser anterior à data de criação da meta");
+            }
             existingGoal.setTargetDate(updatedGoal.getTargetDate());
         }
 
@@ -77,6 +91,12 @@ public class GoalService {
     public GoalDTO addContribution(UUID goalId, BigDecimal amount) {
         Goal goal = goalRepository.findById(goalId)
                 .orElseThrow(() -> new ResourceNotFoundException("Meta não encontrada"));
+
+        LocalDate today = LocalDate.now();
+        if (goal.getTargetDate().isBefore(today)) {
+            throw new IllegalArgumentException(
+                    "Não é possível adicionar contribuições para uma meta com data alvo já vencida");
+        }
 
         goal.setAccumulated(goal.getAccumulated().add(amount));
 
