@@ -33,6 +33,7 @@ public class Goal {
     private String description;
 
     @DecimalMin(value = "0.01", inclusive = true, message = "O valor alvo deve ser maior ou igual a 0,01")
+    @NotNull(message = "Valor não pode ser nulo")
     @Digits(integer = 15, fraction = 2, message = "O valor alvo deve ter no máximo 15 dígitos inteiros e 2 decimais")
     private BigDecimal targetAmount;
 
