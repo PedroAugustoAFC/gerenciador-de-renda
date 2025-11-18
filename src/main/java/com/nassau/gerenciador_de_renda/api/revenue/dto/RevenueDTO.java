@@ -29,5 +29,6 @@ public class RevenueDTO {
         amount = entity.getAmount();
         dateCreated = entity.getDateCreated();
         datePaid = entity.getDatePaid();
+        category = entity.getCategory();
     }
 }

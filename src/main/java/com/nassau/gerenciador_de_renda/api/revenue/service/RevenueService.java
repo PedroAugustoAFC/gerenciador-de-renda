@@ -4,12 +4,15 @@ import com.nassau.gerenciador_de_renda.api.client.model.Client;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceAlreadyRegisteredException;
 import com.nassau.gerenciador_de_renda.api.exceptions.ResourceNotFoundException;
 import com.nassau.gerenciador_de_renda.api.expense.model.expenseEnum.ExpenseCategory;
+import com.nassau.gerenciador_de_renda.api.financeInfo.model.FinanceInfo;
+import com.nassau.gerenciador_de_renda.api.financeInfo.service.FinanceInfoService;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueReportDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.dto.RevenueUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.revenue.model.Revenue;
 import com.nassau.gerenciador_de_renda.api.revenue.model.categoryEnum.RevenueCategory;
 import com.nassau.gerenciador_de_renda.api.revenue.repository.RevenueRepository;
+import com.nassau.gerenciador_de_renda.api.validator.FinancialDateValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +29,12 @@ public class RevenueService {
 
     @Autowired
     private RevenueRepository revenueRepository;
+
+    @Autowired
+    private FinancialDateValidator financialDateValidator;
+
+    @Autowired
+    private FinanceInfoService financeInfoService;
 
     @Transactional(readOnly = true)
     public List<RevenueDTO> getAllRevenuesByClient(UUID clientId) {
@@ -72,6 +81,8 @@ public class RevenueService {
     }
 
     public RevenueDTO saveRevenue(Revenue revenue) {
+        financialDateValidator.validateRevenueDate(revenue.getDatePaid());
+
         revenue.setDateCreated(LocalDateTime.now());
         Revenue savedRevenue = revenueRepository.save(revenue);
         return new RevenueDTO(savedRevenue);
@@ -95,10 +106,11 @@ public class RevenueService {
             existingRevenue.setAmount(updatedRevenue.getAmount());
         }
 
-        if(updatedRevenue.getDatePaid() != null){
-            if(existingRevenue.getDatePaid().equals(updatedRevenue.getDatePaid())){
+        if(updatedRevenue.getDatePaid() != null) {
+            if(existingRevenue.getDatePaid().equals(updatedRevenue.getDatePaid())) {
                 throw new ResourceAlreadyRegisteredException("Data igual a anterior");
             }
+            financialDateValidator.validateRevenueDate(updatedRevenue.getDatePaid());
             existingRevenue.setDatePaid(updatedRevenue.getDatePaid());
         }
 
@@ -107,10 +119,18 @@ public class RevenueService {
 
     }
 
+    @Transactional
     public void deleteRevenue(UUID id) {
-        if (!revenueRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Receita com id " + id + " não encontrada");
+        Revenue revenue = revenueRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Receita com id " + id + " não encontrada"));
+
+        LocalDate today = LocalDate.now();
+
+        if (!revenue.getDatePaid().isBefore(today)) {
+            BigDecimal revenueValue = revenue.getAmount().negate();
+            financeInfoService.updateNetWorthAfterRevenue(revenue.getClientId(), revenueValue);
         }
+
         revenueRepository.deleteById(id);
     }
 

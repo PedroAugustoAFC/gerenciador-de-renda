@@ -11,6 +11,7 @@ import lombok.*;
 import org.hibernate.validator.constraints.Length;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -32,6 +33,7 @@ public class Goal {
     private String description;
 
     @DecimalMin(value = "0.01", inclusive = true, message = "O valor alvo deve ser maior ou igual a 0,01")
+    @NotNull(message = "Valor não pode ser nulo")
     @Digits(integer = 15, fraction = 2, message = "O valor alvo deve ter no máximo 15 dígitos inteiros e 2 decimais")
     private BigDecimal targetAmount;
 
@@ -42,6 +44,10 @@ public class Goal {
     @Column(nullable = false)
     @JsonProperty(access = Access.READ_ONLY)
     private LocalDateTime dateCreated;
+
+    @Column(nullable = false)
+    @JsonProperty(access = Access.READ_ONLY)
+    private BigDecimal accumulated = BigDecimal.ZERO;
 
     @Column(name = "client_id", nullable = false)
     @JsonProperty(access = Access.READ_ONLY)
@@ -54,5 +60,26 @@ public class Goal {
     @JoinColumn(name = "client_id", insertable = false, updatable = false)
     @JsonIgnore
     private Client client;
+
+    @JsonProperty(access = Access.READ_ONLY)
+    public BigDecimal getProgress() {
+        if (targetAmount == null || targetAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+
+        BigDecimal progress = accumulated
+                .divide(targetAmount, 4, RoundingMode.HALF_UP)
+                .multiply(new BigDecimal("100"))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        if (progress.compareTo(new BigDecimal("100")) > 0) {
+            return new BigDecimal("100.00");
+        }
+        if (progress.compareTo(BigDecimal.ZERO) < 0) {
+            return BigDecimal.ZERO;
+        }
+
+        return progress;
+    }
 
 }

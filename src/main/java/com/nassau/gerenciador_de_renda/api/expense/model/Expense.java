@@ -32,6 +32,7 @@ public class Expense {
     private String description;
 
     @Column(nullable = false)
+    @NotNull(message = "Valor não pode ser nulo")
     @DecimalMin(value = "0.01", message = "Valor deve ser maior que zero")
     @Digits(integer = 15, fraction = 2, message = "O valor deve ter no máximo 15 dígitos inteiros e 2 decimais")
     private BigDecimal amount;

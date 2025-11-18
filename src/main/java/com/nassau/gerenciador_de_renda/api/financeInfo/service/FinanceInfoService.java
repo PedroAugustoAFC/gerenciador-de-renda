@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -16,6 +17,11 @@ public class FinanceInfoService {
 
     @Autowired
     private FinanceInfoRepository financeInfoRepository;
+
+    public Optional<BigDecimal> getNetWorth(UUID clientId) {
+        return financeInfoRepository.findByClientId(clientId)
+                .map(FinanceInfo::getNetWorth);
+    }
 
     public FinanceInfoDTO getFinanceInfoByClientId(UUID clientId) {
         FinanceInfo financeInfo = financeInfoRepository.findByClientId(clientId)
