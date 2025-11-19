@@ -1,0 +1,88 @@
+{
+  "report_id": "example-recurring-0001",
+  "n_candidates": 2,
+  "candidates": [
+    {
+      "candidate_id": "6c86b536-4778-47bb-a7ce-5d900949db9d",
+      "type": "cut_category",
+      "score": 0.192225,
+      "score_norm": 100.0,
+      "rank": 1,
+      "top_features": [
+        {
+          "feature": "pct_category",
+          "shap_value": 0.108046
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": 0.042411
+        },
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.024719
+        },
+        {
+          "feature": "score_base",
+          "shap_value": 0.015476
+        },
+        {
+          "feature": "candidate_over_avg_tx",
+          "shap_value": 0.014138
+        }
+      ],
+      "candidate": {
+        "candidate_id": "6c86b536-4778-47bb-a7ce-5d900949db9d",
+        "type": "cut_category",
+        "category_norm": "assinaturas",
+        "category_display": "Assinaturas",
+        "pct": 0.502,
+        "score_base": 0.9,
+        "template": "cut_category",
+        "score_norm": 100.0
+      },
+      "message_short": "Reduzir gastos em Assinaturas (50.2%)",
+      "message_detail": "A categoria **Assinaturas** representa **50.2%** das suas despesas neste período (R$ 75.50). Recomendações: rever compras pontuais, negociar contratos ou reduzir recorrências. Confiança: 100/100. Principais sinais: pct_category (+0.108), total_revenues (+0.042), n_transactions (+0.025)"
+    },
+    {
+      "candidate_id": "ae9803f5-df67-4138-8db2-886e9da49a28",
+      "type": "cut_category",
+      "score": 0.192225,
+      "score_norm": 100.0,
+      "rank": 2,
+      "top_features": [
+        {
+          "feature": "pct_category",
+          "shap_value": 0.108046
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": 0.042411
+        },
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.024719
+        },
+        {
+          "feature": "score_base",
+          "shap_value": 0.015476
+        },
+        {
+          "feature": "candidate_over_avg_tx",
+          "shap_value": 0.014138
+        }
+      ],
+      "candidate": {
+        "candidate_id": "ae9803f5-df67-4138-8db2-886e9da49a28",
+        "type": "cut_category",
+        "category_norm": "lazer",
+        "category_display": "Lazer",
+        "pct": 0.498,
+        "score_base": 0.9,
+        "template": "cut_category",
+        "score_norm": 100.0
+      },
+      "message_short": "Reduzir gastos em Lazer (49.8%)",
+      "message_detail": "A categoria **Lazer** representa **49.8%** das suas despesas neste período (R$ 75.00). Recomendações: rever compras pontuais, negociar contratos ou reduzir recorrências. Confiança: 100/100. Principais sinais: pct_category (+0.108), total_revenues (+0.042), n_transactions (+0.025)"
+    }
+  ]
+}

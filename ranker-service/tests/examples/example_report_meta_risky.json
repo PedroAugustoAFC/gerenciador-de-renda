@@ -1,0 +1,17 @@
+{
+  "report_id": "example-meta-0001",
+  "user_id": 2,
+  "period_start": "2025-08-01",
+  "period_end": "2025-08-31",
+  "transactions": [
+    {"id":"t-1","date":"2025-08-03","amount":120.00,"category":"Lazer","description":"Passeio"},
+    {"id":"t-2","date":"2025-08-15","amount":80.00,"category":"Alimentação","description":"Restaurante"},
+    {"id":"t-3","date":"2025-08-20","amount":200.00,"category":"Alimentação","description":"Supermercado"}
+  ],
+  "revenues": [
+    {"id":"r-1","date":"2025-08-25","amount":400.00,"source":"Salário"}
+  ],
+  "metas": [
+    {"id":"m1","name":"Viagem","target":5000.00,"accumulated":125.00,"deadline":"2026-02-01"}
+  ]
+}

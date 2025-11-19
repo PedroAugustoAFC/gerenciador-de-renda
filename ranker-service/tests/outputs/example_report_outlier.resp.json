@@ -1,0 +1,87 @@
+{
+  "report_id": "example-outlier-0001",
+  "n_candidates": 2,
+  "candidates": [
+    {
+      "candidate_id": "a33fc1dc-8d95-49c3-a15d-9bf7a46815bb",
+      "type": "cut_category",
+      "score": 0.192225,
+      "score_norm": 100.0,
+      "rank": 1,
+      "top_features": [
+        {
+          "feature": "pct_category",
+          "shap_value": 0.108122
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": 0.042108
+        },
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.024719
+        },
+        {
+          "feature": "score_base",
+          "shap_value": 0.015476
+        },
+        {
+          "feature": "candidate_over_avg_tx",
+          "shap_value": 0.014214
+        }
+      ],
+      "candidate": {
+        "candidate_id": "a33fc1dc-8d95-49c3-a15d-9bf7a46815bb",
+        "type": "cut_category",
+        "category_norm": "moradia",
+        "category_display": "Moradia",
+        "pct": 0.989,
+        "score_base": 0.9,
+        "template": "cut_category",
+        "score_norm": 100.0
+      },
+      "message_short": "Reduzir gastos em Moradia (98.9%)",
+      "message_detail": "A categoria **Moradia** representa **98.9%** das suas despesas neste período (R$ 4,500.00). Recomendações: rever compras pontuais, negociar contratos ou reduzir recorrências. Confiança: 100/100. Principais sinais: pct_category (+0.108), total_revenues (+0.042), n_transactions (+0.025)"
+    },
+    {
+      "candidate_id": "324da067-6367-4111-ba55-2a7a9edddb36",
+      "type": "increase_savings",
+      "score": 0.049385,
+      "score_norm": 0.0,
+      "rank": 2,
+      "top_features": [
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.075339
+        },
+        {
+          "feature": "total_expenses",
+          "shap_value": -0.016417
+        },
+        {
+          "feature": "score_base",
+          "shap_value": -0.007669
+        },
+        {
+          "feature": "candidate_amount_norm",
+          "shap_value": -0.006602
+        },
+        {
+          "feature": "pct_category",
+          "shap_value": -0.005951
+        }
+      ],
+      "candidate": {
+        "candidate_id": "324da067-6367-4111-ba55-2a7a9edddb36",
+        "type": "increase_savings",
+        "saving_rate": 0.0,
+        "score_base": 0.6,
+        "template": "increase_savings",
+        "category_display": null,
+        "score_norm": 0.0
+      },
+      "message_short": "Aumentar poupança — taxa atual 0.0%",
+      "message_detail": "Sua taxa de poupança atual é 0.0%. Para melhorar resiliência financeira, considere rever gastos em categorias altas ou automatizar transferências mensais para poupança. Confiança: 0/100."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "report_id": "example-high-category-0001",
+  "n_candidates": 1,
+  "candidates": [
+    {
+      "candidate_id": "9e218d56-168d-49da-8fc4-d866cfe45044",
+      "type": "cut_category",
+      "score": 0.192225,
+      "score_norm": 100.0,
+      "rank": 1,
+      "top_features": [
+        {
+          "feature": "pct_category",
+          "shap_value": 0.108046
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": 0.044992
+        },
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.025545
+        },
+        {
+          "feature": "score_base",
+          "shap_value": 0.015476
+        },
+        {
+          "feature": "candidate_over_avg_tx",
+          "shap_value": 0.009111
+        }
+      ],
+      "candidate": {
+        "candidate_id": "9e218d56-168d-49da-8fc4-d866cfe45044",
+        "type": "cut_category",
+        "category_norm": "saude",
+        "category_display": "Saude",
+        "pct": 0.833,
+        "score_base": 0.9,
+        "template": "cut_category",
+        "score_norm": 100.0
+      },
+      "message_short": "Reduzir gastos em Saude (83.3%)",
+      "message_detail": "A categoria **Saude** representa **83.3%** das suas despesas neste período (R$ 1,500.00). Recomendações: rever compras pontuais, negociar contratos ou reduzir recorrências. Confiança: 100/100. Principais sinais: pct_category (+0.108), total_revenues (+0.045), n_transactions (+0.026)"
+    }
+  ]
+}

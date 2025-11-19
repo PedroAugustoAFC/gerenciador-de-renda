@@ -1,0 +1,13 @@
+1 - Cria .venv
+python -m venv .venv
+
+2- Ativa o .venv
+.venv\Scripts\activate
+
+3 - instalar libs no .venv
+pip install sqlalchemy alembic psycopg2-binary
+
+4 - Coloca um container docker com postgres local p rodar
+docker run -p 5433:5432 -e POSTGRES_PASSWORD=1234 -v pgdata:/var/lib/postgresql/data -d postgres
+
+5 - Conecta ao postgres via client (ex. Dbeaver) ou pysql

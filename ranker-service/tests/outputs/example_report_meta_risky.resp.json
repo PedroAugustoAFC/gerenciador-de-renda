@@ -1,0 +1,170 @@
+{
+  "report_id": "example-meta-0001",
+  "n_candidates": 4,
+  "candidates": [
+    {
+      "candidate_id": "1e881643-8f43-451b-952f-62f7fb4d23dd",
+      "type": "increase_savings",
+      "score": 0.049385,
+      "score_norm": 100.0,
+      "rank": 1,
+      "top_features": [
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.076211
+        },
+        {
+          "feature": "total_expenses",
+          "shap_value": -0.014179
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": -0.009461
+        },
+        {
+          "feature": "candidate_amount_norm",
+          "shap_value": 0.004903
+        },
+        {
+          "feature": "candidate_over_avg_tx",
+          "shap_value": -0.004599
+        }
+      ],
+      "candidate": {
+        "candidate_id": "1e881643-8f43-451b-952f-62f7fb4d23dd",
+        "type": "increase_savings",
+        "saving_rate": 0.0,
+        "score_base": 0.6,
+        "template": "increase_savings",
+        "category_display": null,
+        "score_norm": 100.0
+      },
+      "message_short": "Aumentar poupança — taxa atual 0.0%",
+      "message_detail": "Sua taxa de poupança atual é 0.0%. Para melhorar resiliência financeira, considere rever gastos em categorias altas ou automatizar transferências mensais para poupança. Confiança: 100/100."
+    },
+    {
+      "candidate_id": "8c337d70-eda1-4a3a-a9df-c7fda6c53920",
+      "type": "boost_meta",
+      "score": 0.049385,
+      "score_norm": 100.0,
+      "rank": 2,
+      "top_features": [
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.076211
+        },
+        {
+          "feature": "total_expenses",
+          "shap_value": -0.014179
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": -0.009461
+        },
+        {
+          "feature": "candidate_amount_norm",
+          "shap_value": 0.004903
+        },
+        {
+          "feature": "candidate_over_avg_tx",
+          "shap_value": -0.004599
+        }
+      ],
+      "candidate": {
+        "candidate_id": "8c337d70-eda1-4a3a-a9df-c7fda6c53920",
+        "type": "boost_meta",
+        "meta_id": "m1",
+        "percent": 0.025,
+        "months_left": 6,
+        "score_base": 0.8,
+        "template": "boost_meta",
+        "category_display": null,
+        "score_norm": 100.0
+      },
+      "message_short": "Acelerar meta: m1 — 2.5% atingido",
+      "message_detail": "Meta **m1** com prazo em 6 meses está com **2.5%** atingida. Sugestão: aumentar aporte mensal ou rever objetivo. Confiança: 100/100. Principais sinais: n_transactions (+0.076), total_expenses (-0.014), total_revenues (-0.009)"
+    },
+    {
+      "candidate_id": "9a9cdd2e-2e97-4316-9db8-aca5fd575aae",
+      "type": "cut_category",
+      "score": 0.04755,
+      "score_norm": 88.44,
+      "rank": 3,
+      "top_features": [
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.074497
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": -0.019375
+        },
+        {
+          "feature": "total_expenses",
+          "shap_value": -0.006273
+        },
+        {
+          "feature": "candidate_amount",
+          "shap_value": -0.005879
+        },
+        {
+          "feature": "score_base",
+          "shap_value": 0.005512
+        }
+      ],
+      "candidate": {
+        "candidate_id": "9a9cdd2e-2e97-4316-9db8-aca5fd575aae",
+        "type": "cut_category",
+        "category_norm": "lazer",
+        "category_display": "Lazer",
+        "pct": 0.3,
+        "score_base": 0.9,
+        "template": "cut_category",
+        "score_norm": 88.44
+      },
+      "message_short": "Reduzir gastos em Lazer (30.0%)",
+      "message_detail": "A categoria **Lazer** representa **30.0%** das suas despesas neste período (R$ 120.00). Recomendações: rever compras pontuais, negociar contratos ou reduzir recorrências. Confiança: 88/100. Principais sinais: n_transactions (+0.074), total_revenues (-0.019), total_expenses (-0.006)"
+    },
+    {
+      "candidate_id": "24f5074a-f7d1-43ee-837b-17af8807ccf8",
+      "type": "cut_category",
+      "score": 0.033511,
+      "score_norm": 0.0,
+      "rank": 4,
+      "top_features": [
+        {
+          "feature": "pct_category",
+          "shap_value": 0.053506
+        },
+        {
+          "feature": "total_revenues",
+          "shap_value": -0.039942
+        },
+        {
+          "feature": "n_transactions",
+          "shap_value": 0.025229
+        },
+        {
+          "feature": "score_base",
+          "shap_value": 0.014556
+        },
+        {
+          "feature": "total_expenses",
+          "shap_value": -0.013279
+        }
+      ],
+      "candidate": {
+        "candidate_id": "24f5074a-f7d1-43ee-837b-17af8807ccf8",
+        "type": "cut_category",
+        "category_norm": "alimentacao",
+        "category_display": "Alimentacao",
+        "pct": 0.7,
+        "score_base": 0.9,
+        "template": "cut_category",
+        "score_norm": 0.0
+      },
+      "message_short": "Reduzir gastos em Alimentacao (70.0%)",
+      "message_detail": "A categoria **Alimentacao** representa **70.0%** das suas despesas neste período (R$ 280.00). Recomendações: rever compras pontuais, negociar contratos ou reduzir recorrências. Confiança: 0/100. Principais sinais: pct_category (+0.054), total_revenues (-0.040), n_transactions (+0.025)"
+    }
+  ]
+}

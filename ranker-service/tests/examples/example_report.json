@@ -1,0 +1,72 @@
+{
+  "report": {
+    "report_id": "example-report-0001",
+    "user_id": 1,
+    "period_start": "2025-03-11",
+    "period_end": "2025-04-09",
+    "transactions": [
+      {
+        "id": "t-1",
+        "date": "2025-03-12",
+        "amount": 120.00,
+        "category": "Alimentação",
+        "description": "Almoço executivo",
+        "recurring": false
+      },
+      {
+        "id": "t-2",
+        "date": "2025-03-18",
+        "amount": 45.50,
+        "category": "Assinaturas",
+        "description": "Streaming mensal",
+        "recurring": true
+      },
+      {
+        "id": "t-3",
+        "date": "2025-03-20",
+        "amount": 350.00,
+        "category": "Saúde",
+        "description": "Consulta / procedimento",
+        "recurring": false
+      },
+      {
+        "id": "t-4",
+        "date": "2025-03-25",
+        "amount": 15.75,
+        "category": "Outros",
+        "description": "Pequena compra",
+        "recurring": false
+      }
+    ],
+    "revenues": [
+      {
+        "id": "r-1",
+        "date": "2025-03-25",
+        "amount": 1000.00,
+        "source": "Salário"
+      },
+      {
+        "id": "r-2",
+        "date": "2025-03-30",
+        "amount": 50.00,
+        "source": "Investimentos"
+      }
+    ],
+    "metas": [
+      {
+        "id": "m-1",
+        "name": "Reserva viagem",
+        "target": 2000.00,
+        "accumulated": 200.00,
+        "deadline": "2026-03-01"
+      }
+    ],
+    "categories": [
+      {"name": "Alimentação", "total": 120.00},
+      {"name": "Assinaturas", "total": 45.50},
+      {"name": "Saúde", "total": 350.00},
+      {"name": "Outros", "total": 15.75}
+    ]
+  },
+  "shap_top_k": 5
+}

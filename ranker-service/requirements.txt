@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pandas
+numpy
+scikit-learn
+lightgbm
+joblib
+unidecode
+shap   # opcional (para explicações)
+pydantic
+faker 
+tqdm
+pytest 
+requests

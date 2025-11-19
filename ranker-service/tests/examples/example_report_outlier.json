@@ -1,0 +1,14 @@
+{
+  "report_id": "example-outlier-0001",
+  "user_id": 3,
+  "period_start": "2025-05-01",
+  "period_end": "2025-05-31",
+  "transactions": [
+    {"id":"t-1","date":"2025-05-05","amount":4500.00,"category":"Moradia","description":"Aluguel"},
+    {"id":"t-2","date":"2025-05-10","amount":50.00,"category":"Lazer","description":"Cinema"}
+  ],
+  "revenues": [
+    {"id":"r-1","date":"2025-05-25","amount":3000.00,"source":"Salário"}
+  ],
+  "metas": []
+}

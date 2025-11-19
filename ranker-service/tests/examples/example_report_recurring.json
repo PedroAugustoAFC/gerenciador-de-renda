@@ -1,0 +1,15 @@
+{
+  "report_id": "example-recurring-0001",
+  "user_id": 4,
+  "period_start": "2025-07-01",
+  "period_end": "2025-07-31",
+  "transactions": [
+    {"id":"t-1","date":"2025-07-01","amount":30.00,"category":"Assinaturas","description":"Streaming A","recurring": true},
+    {"id":"t-2","date":"2025-07-02","amount":45.50,"category":"Assinaturas","description":"Streaming B","recurring": true},
+    {"id":"t-3","date":"2025-07-15","amount":75.00,"category":"Lazer","description":"Parque"}
+  ],
+  "revenues": [
+    {"id":"r-1","date":"2025-07-25","amount":2500.00,"source":"Salário"}
+  ],
+  "metas": []
+}

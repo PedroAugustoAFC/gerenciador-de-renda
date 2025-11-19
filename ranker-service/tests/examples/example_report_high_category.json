@@ -1,0 +1,15 @@
+{
+  "report_id": "example-high-category-0001",
+  "user_id": 1,
+  "period_start": "2025-03-01",
+  "period_end": "2025-03-31",
+  "transactions": [
+    {"id":"t-1","date":"2025-03-05","amount":1500.00,"category":"Saúde","description":"Procedimento X"},
+    {"id":"t-2","date":"2025-03-12","amount":200.00,"category":"Outros","description":"Compra Y"},
+    {"id":"t-3","date":"2025-03-20","amount":100.00,"category":"Outros","description":"Compra Z"}
+  ],
+  "revenues": [
+    {"id":"r-1","date":"2025-03-25","amount":2000.00,"source":"Salário"}
+  ],
+  "metas": []
+}

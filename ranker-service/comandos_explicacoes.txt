@@ -1,0 +1,120 @@
+1 - python -m venv venv    - Cria venv
+2 - venv\Scripts\activate       - Ativa venv
+
+3 - pip install -r requirements.txt     - Instala dependencias
+
+4 - uvicorn finance.services.ranker_service:app --host 0.0.0.0 --port 8000    - Bota o servidor da api pra rodar
+5 - curl -X POST "http://127.0.0.1:8000/rank" \
+  -H "Content-Type: application/json" \
+  -d @example_report.json                                         - Faz o teste na api com example_report.json
+
+6 - pytest -q tests/test_integration_ranker.py::test_ranker_response_and_ui_checks -q      - roda os testes pytest
+
+
+
+
+/api/v1/infer + /api/v1/infer/feedback (usado para re-treino)
+
+
+
+
+
+Regras:
+
+1. Categoria dominante (cut_category)
+
+    Condição: categoria_total / total_expenses >= 0.30
+
+    Template: "Sua despesa com {categoria} corresponde a {pct:.0%} do total das suas despesas no período. Considere reduzir esse esforço em R$ {suggested_cut} por mês."
+
+    Justificativa (mostrar): pct_categoria (percentual da categoria).
+
+
+2. Assinatura/Despesa recorrente alta (review_recurring)
+
+    Condição: transação recorrente com valor > R$50
+
+    Template: "Detectamos uma despesa recorrente de R$ {amount} em {category}. Verifique se ainda precisa desta assinatura."
+
+    Justificativa: recurring=True, amount.
+
+
+3. Transação atípica (check_transaction)
+
+    Condição: transação em uma categoria > 3x mediana daquela categoria ou valor muito acima do padrão
+
+    Template: "Transação pontual de R$ {amount} em {category} parece atípica. Verifique se foi um débito legítimo."
+
+    Justificativa: zscore ou amount vs mediana.
+
+
+4. Baixa taxa de poupança (increase_savings)
+
+    Condição: saving_rate < 0.10
+
+    Template: "Sua taxa de poupança foi de {saving_rate:.0%}. Recomendamos destinar ao menos 10% da receita para reservas."
+
+    Justificativa: saving_rate.
+
+
+5. Meta em risco (boost_meta)
+
+    Condição: percent_achieved < 0.5 e months_left <= 6
+
+    Template: "A meta {meta_name} está {percent:.0%} alcançada com {months_left} meses restantes. Recomenda-se um aporte mensal de R$ {needed} para cumprir."
+
+    Justificativa: percent_achieved, months_left.
+
+
+6. Gasto variável crescente (trend_alert)
+
+    Condição: categoria com slope positivo relevante (ex.: aumento > 20% vs média)
+
+    Template: "A categoria {categoria} elevou {delta_pct:.0%} comparada à média dos últimos meses. Avalie causas e reduções possíveis."
+
+    Justificativa: delta_pct.
+
+
+7. Muitos pequenos gastos (micro_spend)
+
+    Condição: número de transações pequenas (<R$20) em categoria > threshold
+
+    Template: "Você teve {count} pequenas transações em {categoria}; juntas somam R$ {total}. Pequenos gastos se acumulam — considere ajustar hábitos."
+
+    Justificativa: count_small, total_small.
+
+
+8. Aumento nas despesas de lazer (leisure_focus)
+
+    Condição: Lazer > X% (custom) e aumento vs período anterior
+
+    Template: "Gastos com lazer cresceram {delta_pct:.0%} — se quiser economizar, defina um limite mensal."
+
+    Justificativa: delta_pct, pct_categoria.
+
+
+9. Receita instável (income_variability)
+
+    Condição: desvio padrão das receitas mensais alto (usuário freelancer)
+
+    Template: "Sua receita é variável (std = {std}). Considere reservar uma porcentagem para meses mais fracos."
+
+    Justificativa: std_revenue.
+
+
+10. Saldo projetado negativo (forecast_alert)
+
+    Condição: forecast (próximo mês) mostra saldo < 0
+
+    Template: "Projeção indica saldo negativo no próximo mês. Considere reduzir despesas variáveis ou antecipar receita."
+
+    Justificativa: forecast_balance.
+
+
+11. Meta superada (celebrate_meta)
+
+    Condição: percent_achieved >= 1.0
+
+    Template: "Parabéns! A meta {meta_name} foi alcançada. Que tal definir a próxima meta?"
+
+    Justificativa: percent_achieved.
