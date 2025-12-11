@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -29,4 +30,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, UUID> {
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
             @Param("category") ExpenseCategory category);
+    @Query("SELECT COALESCE(SUM(e.amount), 0) FROM Expense e WHERE e.client.id = :clientId AND e.datePaid >= :startDate AND e.datePaid <= :endDate")
+    BigDecimal sumExpensesByClientIdAndPeriod(@Param("clientId") UUID clientId,
+                                              @Param("startDate") LocalDate startDate,
+                                              @Param("endDate") LocalDate endDate);
 }
