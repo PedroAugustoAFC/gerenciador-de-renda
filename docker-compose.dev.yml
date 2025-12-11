@@ -1,7 +1,4 @@
-version: '3.8'
-
 services:
-  # Banco de dados PostgreSQL
   database:
     image: postgres:15-alpine
     container_name: postgres-db
@@ -21,7 +18,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Serviço do Modelo Python (Ranker)
   ranker-service:
     build:
       context: ./ranker-service
@@ -42,27 +38,21 @@ services:
       start_period: 40s
     restart: unless-stopped
 
-  # API Spring Boot
-  backend:
+  api-target:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: spring-backend
     ports:
-      - "8080:8080"
+      - "8081:8081"
     environment:
-      # Configurações do Spring Boot
       SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/gerenciador_renda
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_SHOW_SQL: "false"
-      
-      # URL do serviço ranker (nome do serviço no Docker)
       RANKER_SERVICE_URL: http://ranker-service:8000
-      
-      # Outras configurações opcionais
-      SERVER_PORT: 8080
+      SERVER_PORT: 8081
       LOGGING_LEVEL_ROOT: INFO
     depends_on:
       database:
