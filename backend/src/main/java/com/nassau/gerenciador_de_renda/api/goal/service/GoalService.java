@@ -7,6 +7,8 @@ import com.nassau.gerenciador_de_renda.api.goal.dto.GoalDTO;
 import com.nassau.gerenciador_de_renda.api.goal.dto.GoalUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.goal.model.Goal;
 import com.nassau.gerenciador_de_renda.api.goal.repository.GoalRepository;
+import com.nassau.gerenciador_de_renda.api.prediction.dto.GoalPredictionResultDTO;
+import com.nassau.gerenciador_de_renda.api.prediction.service.CudaFinancialSimulator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -26,6 +30,9 @@ public class GoalService {
 
     @Autowired
     private FinanceInfoService financeInfoService;
+
+    @Autowired
+    private CudaFinancialSimulator cudaSimulator;
 
     public Goal getGoalById(UUID id){
         return goalRepository.getById(id);
@@ -104,6 +111,68 @@ public class GoalService {
         return new GoalDTO(saved);
     }
 
+    public GoalPredictionResultDTO predictGoal(UUID goalId) {
+        Goal goal = getGoalById(goalId);
+
+        BigDecimal currentSurplus = financeInfoService.calculateMonthlySurplus(goal.getClientId());
+
+        long months = ChronoUnit.MONTHS.between(LocalDate.now(), goal.getTargetDate());
+        if(months <= 0) months = 1;
+
+        float[] simulations = cudaSimulator.runSimulation(
+                goal.getAccumulated().floatValue(),
+                currentSurplus.floatValue(),
+                (int) months
+        );
+
+        float target = goal.getTargetAmount().floatValue();
+        int successCount = 0;
+
+        Arrays.sort(simulations);
+
+        float worstCaseVal = simulations[(int)(simulations.length * 0.10)];
+        float bestCaseVal = simulations[(int)(simulations.length * 0.90)];
+
+        for(float val : simulations) {
+            if(val >= target) successCount++;
+        }
+        double probability = (double) successCount / simulations.length * 100.0;
+
+        BigDecimal recommendedContribution = currentSurplus;
+        String message;
+
+        if (probability >= 90.0) {
+            message = String.format("Excelente! Com R$ %.2f mensais, você tem %.1f%% de chance de sucesso. " +
+                            "No pior cenário de mercado, você teria acumulado R$ %.2f.",
+                    currentSurplus, probability, worstCaseVal);
+        } else {
+            recommendedContribution = cudaSimulator.findRequiredMonthlyContribution(
+                    goal.getAccumulated().floatValue(),
+                    target,
+                    (int) months
+            );
+
+            recommendedContribution = recommendedContribution.setScale(2, java.math.RoundingMode.UP);
+
+            float diff = recommendedContribution.subtract(currentSurplus).floatValue();
+
+            message = String.format(
+                    "Atenção: Com o aporte atual, a chance é de apenas %.1f%%. " +
+                            "Baseado em simulações de mercado, para garantir 90%% de segurança, " +
+                            "recomendamos aumentar seu aporte para R$ %.2f (+ R$ %.2f do atual).",
+                    probability, recommendedContribution, diff);
+        }
+
+        return GoalPredictionResultDTO.builder()
+                .goalDescription(goal.getDescription())
+                .successProbability(probability)
+                .currentMonthlyContribution(currentSurplus)
+                .recommendedMonthlyContribution(recommendedContribution)
+                .worstCaseScenario(BigDecimal.valueOf(worstCaseVal))
+                .bestCaseScenario(BigDecimal.valueOf(bestCaseVal))
+                .recommendationMessage(message)
+                .build();
+    }
 
     public void deleteGoal(UUID id){
         if(!goalRepository.existsById(id)) {

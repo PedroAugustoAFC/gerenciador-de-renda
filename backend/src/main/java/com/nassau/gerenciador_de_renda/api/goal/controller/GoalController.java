@@ -5,6 +5,7 @@ import com.nassau.gerenciador_de_renda.api.goal.dto.GoalDTO;
 import com.nassau.gerenciador_de_renda.api.goal.dto.GoalUpdateDTO;
 import com.nassau.gerenciador_de_renda.api.goal.service.GoalService;
 import com.nassau.gerenciador_de_renda.api.goal.model.Goal;
+import com.nassau.gerenciador_de_renda.api.prediction.dto.GoalPredictionResultDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,14 @@ public class GoalController {
     public ResponseEntity<?> expenseById(@PathVariable("id") UUID id) {
         Goal goal = goalService.getGoalById(id);
         return ResponseEntity.ok(goal);
+    }
+
+    @GetMapping("/{id}/prediction")
+    public ResponseEntity<GoalPredictionResultDTO> predictGoal(@PathVariable("id") UUID id) {
+
+        GoalPredictionResultDTO prediction = goalService.predictGoal(id);
+
+        return ResponseEntity.ok(prediction);
     }
 
     @PatchMapping("/{id}")
